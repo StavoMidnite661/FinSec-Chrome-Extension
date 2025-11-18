@@ -24,6 +24,10 @@ const messageRouter = {
 
   initiatePayment: (message, sender, sendResponse) => {
     handleInitiatePayment(message.data, sendResponse);
+  },
+
+  fetchHistory: (message, sender, sendResponse) => {
+    handleFetchHistory(sendResponse);
   }
 };
 
@@ -56,6 +60,34 @@ chrome.runtime.onInstalled.addListener(() => {
 
 // Global map to keep track of ongoing SCA flows. Key: transactionId, Value: { tabId }
 const pendingScaTransactions = new Map();
+
+async function handleFetchHistory(sendResponse) {
+  try {
+    const token = await getAuthTokenSecurely(false);
+    // In a real implementation, this would fetch data from your backend
+    // const history = await fetchTransactionHistoryFromBackend(token);
+    const mockHistory = [
+      { id: 1, merchantName: "OnlineStore.com", amount: 75.50, currency: "USD", status: "COMPLETED" },
+      { id: 2, merchantName: "GameHub", amount: 15.00, currency: "USD", status: "COMPLETED" },
+      { id: 3, merchantName: "Instacart", amount: 124.30, currency: "USD", status: "DECLINED" },
+    ];
+    sendResponse({ status: "success", history: mockHistory });
+  } catch (error) {
+    console.error("Service Worker: Failed to fetch history:", error);
+    sendResponse({ status: "error", error: error.message });
+  }
+}
+
+async function fetchTransactionHistoryFromBackend(token) {
+  // TODO: Implement the actual backend API call
+  // Example:
+  // const response = await fetch('https://api.your-secure-backend.com/history', {
+  //   headers: { 'Authorization': `Bearer ${token}` }
+  // });
+  // if (!response.ok) throw new Error('Failed to fetch history');
+  // return await response.json();
+  return []; // Return empty array for now
+}
 
 async function handleInitiatePayment(transactionData, sendResponse) {
   try {
