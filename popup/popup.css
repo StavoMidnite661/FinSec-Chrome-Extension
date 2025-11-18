@@ -59,4 +59,23 @@ p {
   margin-bottom: 5px;
   padding: 8px;
   border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.transaction-status {
+  font-weight: bold;
+}
+
+.status-completed, .status-authorized {
+  color: #28a745;
+}
+
+.status-failed, .status-declined {
+  color: #dc3545;
+}
+
+.status-pending {
+  color: #ffc107;
 }

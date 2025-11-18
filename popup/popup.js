@@ -12,7 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
     merchantNameSpan: document.getElementById('merchantName'),
     paymentAmountSpan: document.getElementById('paymentAmount'),
     paymentCurrencySpan: document.getElementById('paymentCurrency'),
-    statusMessage: document.getElementById('statusMessage')
+    statusMessage: document.getElementById('statusMessage'),
+    historySection: document.getElementById('history-section'),
+    transactionList: document.getElementById('transactionList')
   };
 
   // Placeholder for current transaction details
@@ -37,6 +39,9 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.paymentSection.style.display = currentTransaction ? 'block' : 'none';
       // The pay button should only be enabled if the user is logged in AND there is a transaction.
       elements.payButton.disabled = !currentTransaction;
+      // Fetch and display transaction history
+      elements.historySection.style.display = 'block';
+      fetchAndDisplayHistory();
     } else {
       // User is not authenticated
       elements.authSection.style.display = 'block';
@@ -44,6 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.paymentSection.style.display = 'none';
       elements.separator.style.display = 'none';
       elements.payButton.disabled = true; // Always disable if not logged in.
+      elements.historySection.style.display = 'none';
     }
   }
 
@@ -167,4 +173,44 @@ document.addEventListener('DOMContentLoaded', () => {
   chrome.identity.getAuthToken({ interactive: false }, (token) => {
     updateUI(token);
   });
+
+  // --- Transaction History Functions ---
+
+  async function fetchAndDisplayHistory() {
+    try {
+      const response = await chrome.runtime.sendMessage({ action: "fetchHistory" });
+      if (response && response.status === 'success') {
+        renderHistory(response.history);
+      } else {
+        throw new Error(response?.error || 'Unknown error fetching history.');
+      }
+    } catch (error) {
+      console.error("Failed to fetch transaction history:", error);
+      elements.transactionList.innerHTML = '<li>Error loading history.</li>';
+    }
+  }
+
+  function renderHistory(history) {
+    const list = elements.transactionList;
+    list.innerHTML = ''; // Clear existing list
+
+    if (!history || history.length === 0) {
+      list.innerHTML = '<li>No transactions found.</li>';
+      return;
+    }
+
+    history.forEach(tx => {
+      const item = document.createElement('li');
+      item.className = `transaction-item status-${tx.status.toLowerCase()}`;
+
+      const details = `
+        <div class="transaction-details">
+          <strong>${tx.merchantName}</strong> - ${tx.amount.toFixed(2)} ${tx.currency}
+        </div>
+        <div class="transaction-status">${tx.status}</div>
+      `;
+      item.innerHTML = details;
+      list.appendChild(item);
+    });
+  }
 });
