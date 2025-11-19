@@ -3,17 +3,17 @@
 <head>
   <title>FinSec Secure Payments</title>
   <link rel="stylesheet" href="popup.css">
+  <script src="https://cdn.ethers.io/lib/ethers-5.2.umd.min.js"></script>
 </head>
 <body>
   <div class="container">
     <h1>FinSec Payments</h1>
     <div id="auth-section">
-      <p>Log in to start making secure payments.</p>
-      <button id="loginButton">Log In</button>
+      <p>Connect your wallet to make payments.</p>
+      <button id="connectButton">Connect Wallet</button>
     </div>
     <div id="user-section" style="display:none;">
-      <p>Welcome, <span id="userEmail"></span>!</p>
-      <button id="logoutButton">Log Out</button>
+      <p>Wallet: <span id="userAddress"></span></p>
     </div>
     <hr id="separator" style="display:none;"/>
     <div id="payment-section" style="display:none;" >
@@ -30,6 +30,6 @@
       </ul>
     </div>
   </div>
-  <script src="popup.js"></script>
+  <script type="module" src="popup.js"></script>
 </body>
 </html>
