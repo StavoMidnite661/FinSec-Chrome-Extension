@@ -95,6 +95,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    elements.payButton.classList.add('loading');
+    elements.payButton.setAttribute('aria-busy', 'true');
     elements.payButton.disabled = true;
     elements.statusMessage.textContent = 'Initiating payment... Please wait.';
     try {
@@ -113,13 +115,15 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       console.error("Payment initiation failed:", error);
       elements.statusMessage.textContent = `Payment failed: ${error.message}`;
+      elements.payButton.classList.remove('loading');
+      elements.payButton.removeAttribute('aria-busy');
       elements.payButton.disabled = false; // Re-enable if initiation itself failed.
     }
   });
 
   // Listen for messages from content scripts (e.g., checkout details)
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
-    if (message.action === "checkoutDetected") {      
+    if (message.action === "checkoutDetected") {
       // Defensive validation: Ensure data from content script is well-formed before use.
       if (!message.data || typeof message.data.amount !== 'number' || !message.data.currency || !message.data.merchantName) {
         console.error("Invalid or incomplete checkout data received from content script:", message.data);
@@ -135,7 +139,7 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.paymentAmountSpan.textContent = currentTransaction.amount.toFixed(2);
       elements.paymentCurrencySpan.textContent = currentTransaction.currency;
       elements.statusMessage.textContent = 'Payment details ready for confirmation.';
-      
+
       // Re-run updateUI to correctly show the payment section if the user is already logged in.
       chrome.identity.getAuthToken({ interactive: false }, (token) => {
         updateUI(token);
@@ -149,11 +153,15 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.statusMessage.textContent = `Payment status: ${statusMsg || status}`;
 
       if (status === 'AUTHORIZED' || status === 'COMPLETED') {
+        elements.payButton.classList.remove('loading');
+        elements.payButton.removeAttribute('aria-busy');
         elements.payButton.disabled = true;
         elements.paymentSection.style.display = 'none';
         currentTransaction = null; // Clear completed transaction
       } else if (status === 'FAILED' || status === 'DECLINED') {
         elements.statusMessage.textContent = `Payment failed: ${statusMsg || error || 'Please try again.'}`;
+        elements.payButton.classList.remove('loading');
+        elements.payButton.removeAttribute('aria-busy');
         elements.payButton.disabled = false; // Re-enable for retry
       }
       sendResponse({ status: "acknowledged" });
