@@ -38,6 +38,10 @@ button:hover {
   background-color: #0056b3;
 }
 
+button.processing {
+  cursor: wait;
+}
+
 p {
   margin-bottom: 8px;
 }
