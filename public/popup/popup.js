@@ -96,6 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     elements.payButton.disabled = true;
+    elements.payButton.textContent = 'Processing...';
+    elements.payButton.classList.add('processing');
     elements.statusMessage.textContent = 'Initiating payment... Please wait.';
     try {
       // Send payment initiation request to background script
@@ -113,6 +115,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       console.error("Payment initiation failed:", error);
       elements.statusMessage.textContent = `Payment failed: ${error.message}`;
+      elements.payButton.textContent = 'Pay Now';
+      elements.payButton.classList.remove('processing');
       elements.payButton.disabled = false; // Re-enable if initiation itself failed.
     }
   });
@@ -149,11 +153,15 @@ document.addEventListener('DOMContentLoaded', () => {
       elements.statusMessage.textContent = `Payment status: ${statusMsg || status}`;
 
       if (status === 'AUTHORIZED' || status === 'COMPLETED') {
+        elements.payButton.textContent = 'Pay Now';
+        elements.payButton.classList.remove('processing');
         elements.payButton.disabled = true;
         elements.paymentSection.style.display = 'none';
         currentTransaction = null; // Clear completed transaction
       } else if (status === 'FAILED' || status === 'DECLINED') {
         elements.statusMessage.textContent = `Payment failed: ${statusMsg || error || 'Please try again.'}`;
+        elements.payButton.textContent = 'Pay Now';
+        elements.payButton.classList.remove('processing');
         elements.payButton.disabled = false; // Re-enable for retry
       }
       sendResponse({ status: "acknowledged" });
