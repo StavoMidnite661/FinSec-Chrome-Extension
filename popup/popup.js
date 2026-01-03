@@ -12,7 +12,9 @@ document.addEventListener('DOMContentLoaded', () => {
     merchantNameSpan: document.getElementById('merchantName'),
     paymentAmountSpan: document.getElementById('paymentAmount'),
     paymentCurrencySpan: document.getElementById('paymentCurrency'),
-    statusMessage: document.getElementById('statusMessage')
+    statusMessage: document.getElementById('statusMessage'),
+    payButtonText: document.querySelector('#payButton .button-text'),
+    payButtonLoader: document.querySelector('#payButton .button-loader')
   };
 
   // Placeholder for current transaction details
@@ -96,6 +98,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     elements.payButton.disabled = true;
+    elements.payButtonText.style.display = 'none';
+    elements.payButtonLoader.style.display = 'inline';
     elements.statusMessage.textContent = 'Initiating payment... Please wait.';
     try {
       // Send payment initiation request to background script
@@ -114,6 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error("Payment initiation failed:", error);
       elements.statusMessage.textContent = `Payment failed: ${error.message}`;
       elements.payButton.disabled = false; // Re-enable if initiation itself failed.
+      elements.payButtonText.style.display = 'inline';
+      elements.payButtonLoader.style.display = 'none';
     }
   });
 
@@ -156,6 +162,9 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.statusMessage.textContent = `Payment failed: ${statusMsg || error || 'Please try again.'}`;
         elements.payButton.disabled = false; // Re-enable for retry
       }
+      // Always reset button visual state on final status
+      elements.payButtonText.style.display = 'inline';
+      elements.payButtonLoader.style.display = 'none';
       sendResponse({ status: "acknowledged" });
     }
     return true; // Keep the message channel open for async response
