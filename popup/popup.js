@@ -96,6 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     elements.payButton.disabled = true;
+    elements.payButton.classList.add('loading');
+    elements.payButton.setAttribute('aria-busy', 'true');
     elements.statusMessage.textContent = 'Initiating payment... Please wait.';
     try {
       // Send payment initiation request to background script
@@ -114,6 +116,8 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error("Payment initiation failed:", error);
       elements.statusMessage.textContent = `Payment failed: ${error.message}`;
       elements.payButton.disabled = false; // Re-enable if initiation itself failed.
+      elements.payButton.classList.remove('loading');
+      elements.payButton.setAttribute('aria-busy', 'false');
     }
   });
 
@@ -152,9 +156,13 @@ document.addEventListener('DOMContentLoaded', () => {
         elements.payButton.disabled = true;
         elements.paymentSection.style.display = 'none';
         currentTransaction = null; // Clear completed transaction
+        elements.payButton.classList.remove('loading');
+        elements.payButton.setAttribute('aria-busy', 'false');
       } else if (status === 'FAILED' || status === 'DECLINED') {
         elements.statusMessage.textContent = `Payment failed: ${statusMsg || error || 'Please try again.'}`;
         elements.payButton.disabled = false; // Re-enable for retry
+        elements.payButton.classList.remove('loading');
+        elements.payButton.setAttribute('aria-busy', 'false');
       }
       sendResponse({ status: "acknowledged" });
     }
