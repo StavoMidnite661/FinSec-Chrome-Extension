@@ -96,6 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     elements.payButton.disabled = true;
+    elements.payButton.classList.add('loading');
+    elements.payButton.setAttribute('aria-busy', 'true');
     elements.statusMessage.textContent = 'Initiating payment... Please wait.';
     try {
       // Send payment initiation request to background script
@@ -107,6 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (response.status === 'pending_sca' || response.status === 'pending') {
         elements.statusMessage.textContent = response.message || 'Awaiting final status...';
         // Do not re-enable pay button; wait for a final status update.
+        // The loading state will be removed when a final status is received.
       } else {
         throw new Error(response.error || 'Payment initiation failed.');
       }
@@ -114,6 +117,8 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error("Payment initiation failed:", error);
       elements.statusMessage.textContent = `Payment failed: ${error.message}`;
       elements.payButton.disabled = false; // Re-enable if initiation itself failed.
+      elements.payButton.classList.remove('loading');
+      elements.payButton.setAttribute('aria-busy', 'false');
     }
   });
 
@@ -147,6 +152,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const { transactionId, status, message: statusMsg, error } = message.data;
       console.log(`Payment Update for ${transactionId}: Status - ${status}`);
       elements.statusMessage.textContent = `Payment status: ${statusMsg || status}`;
+
+      // Always remove loading state on a final status update
+      elements.payButton.classList.remove('loading');
+      elements.payButton.setAttribute('aria-busy', 'false');
 
       if (status === 'AUTHORIZED' || status === 'COMPLETED') {
         elements.payButton.disabled = true;
