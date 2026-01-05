@@ -21,6 +21,7 @@ h1, h2 {
 }
 
 button {
+  position: relative;
   display: block;
   width: 100%;
   padding: 10px 15px;
@@ -36,6 +37,35 @@ button {
 
 button:hover {
   background-color: #0056b3;
+}
+
+button.loading .spinner {
+  display: block;
+}
+
+button.loading .text {
+  visibility: hidden;
+}
+
+.spinner {
+  display: none;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  width: 16px;
+  height: 16px;
+  animation: spin 1s ease-in-out infinite;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin-top: -8px;
+  margin-left: -8px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 p {
